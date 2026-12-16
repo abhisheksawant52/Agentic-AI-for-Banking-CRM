@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crm-agent"
+version = "0.1.0"
+description = "Conversational agentic AI assistant for a banking Relationship Manager (propensity targeting + compliant WhatsApp outreach)"
+readme = "README.md"
+requires-python = ">=3.10"
+# The core is standard-library only. The one conditional dependency is a TOML reader for the optional
+# config file on Python 3.10 (3.11+ ships `tomllib`). The LLM SDKs are optional extras: without them
+# (or without credentials) the agent runs in a fully offline mode.
+dependencies = ["tomli>=2.0; python_version < '3.11'"]
+
+[project.optional-dependencies]
+llm = ["anthropic>=1.0"]                       # direct Messages API
+aws = ["anthropic[bedrock]>=1.0"]               # Amazon Bedrock (adds boto3 for AWS credentials/SigV4)
+dev = ["pytest>=8.0", "ruff", "cfn-lint"]
+
+[project.scripts]
+crm-agent = "crm_agent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["crm_agent*"]
+
+[tool.setuptools.package-data]
+crm_agent = ["data/schema.sql", "viz/live.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501", "SIM108", "SIM102", "B905", "E741", "SIM117"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402", "B011", "F841"]

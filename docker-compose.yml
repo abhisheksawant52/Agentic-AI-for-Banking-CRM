@@ -1,0 +1,35 @@
+# docker compose up -d live          # animated architecture view on http://localhost:8765
+# docker compose run --rm agent      # interactive RM chat (its trace feeds the live view)
+# docker compose run --rm agent demo # scripted scenarios
+services:
+  agent:
+    build: .
+    image: crm-agent:latest
+    stdin_open: true
+    tty: true
+    environment:
+      CRM_LLM: ${CRM_LLM:-auto}                    # auto | anthropic | offline
+      CRM_LLM_MODEL: ${CRM_LLM_MODEL:-}            # model id of your provider (no default in code)
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CRM_RM_ID: ${CRM_RM_ID:-RM001}
+      CRM_AWS_REGION: ${CRM_AWS_REGION:-}          # for CRM_LLM=bedrock (credentials: AWS_* env vars or a mounted ~/.aws)
+      CRM_CONFIG: ${CRM_CONFIG:-}                  # path of a mounted TOML config file inside the container
+    volumes:
+      - crm-data:/data
+
+  live:
+    image: crm-agent:latest
+    command: ["live", "--host", "0.0.0.0", "--port", "8765"]
+    ports:
+      - "8765:8765"
+    volumes:
+      - crm-data:/data                             # shares var/trace.jsonl with the agent
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8765/')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  crm-data:

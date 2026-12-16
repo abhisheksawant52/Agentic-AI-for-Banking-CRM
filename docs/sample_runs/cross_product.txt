@@ -1,0 +1,184 @@
+====================================================================================================
+Use case 3 - other products, other filters, adaptive shortlist sizing
+====================================================================================================
+
+RM> Which salaried customers should I pitch a credit card this week? Top 5, with WhatsApp messages.
+
+Credit Card | next 7 days | Whatsapp | salaried
+Funnel: 300 in your book -> 197 match filters -> 123 contactable -> 66 eligible -> 14 above 8% likelihood -> top 5
+
+ #  Customer               Tier      P(conv)  Offer                                        Product
+--------------------------------------------------------------------------------------------------
+ 1  Fatima Patel           Standard     34%   indicative limit ₹1.4 lakh                   Aurora Voyager Credit Card
+ 2  Mohit Verma            Standard     29%   indicative limit ₹2 lakh                     Aurora Voyager Credit Card
+ 3  Neha Malhotra          Standard     29%   indicative limit ₹1.2 lakh                   Aurora Voyager Credit Card
+ 4  Manish Reddy           Platinum     28%   indicative limit ₹7.2 lakh                   Aurora Voyager Credit Card
+ 5  Gurpreet Hegde         Silver       23%   indicative limit ₹1.5 lakh                   Aurora Voyager Credit Card
+
+#1 Fatima Patel (C10236) | Standard | P(convert) 34% | expected annual value ₹2,724
+   Recommend: Aurora Voyager Credit Card - 36% of spend is travel and dining
+   Why now: Viewed credit card pages 4x in the last 30 days; No credit card with us yet; 36% of
+     spend is travel and dining
+   WhatsApp draft [template, hi, compliance OK]
+   | नमस्ते Fatima जी 👋, Aurora Bank से Neha Kapoor की ओर से।
+   | 
+   | अक्सर यात्रा करते हैं? आपका कार्ड और ज़्यादा रिवॉर्ड दे सकता है। आप *Aurora Voyager Credit Card* के लिए पात्र हैं।
+   | 
+   | • यात्रा और डाइनिंग पर रिवॉर्ड पॉइंट्स
+   | • एयरपोर्ट लाउंज की सुविधा
+   | 
+   | जवाब में YES लिखें - हम आपको पर्सनलाइज़्ड कोट के साथ संपर्क करेंगे।
+   | 
+   | नियम एवं शर्तें लागू। रोकने के लिए STOP लिखें।
+
+#2 Mohit Verma (C10726) | Standard | P(convert) 29% | expected annual value ₹2,314
+   Recommend: Aurora Voyager Credit Card - 36% of spend is travel and dining
+   Why now: Viewed credit card pages recently; No credit card with us yet; 36% of spend is
+     travel and dining
+   WhatsApp draft [template, hi, compliance OK]
+   | नमस्ते Mohit जी 👋, Aurora Bank से Neha Kapoor की ओर से।
+   | 
+   | अक्सर यात्रा करते हैं? आपका कार्ड और ज़्यादा रिवॉर्ड दे सकता है। आप *Aurora Voyager Credit Card* के लिए पात्र हैं।
+   | 
+   | • यात्रा और डाइनिंग पर रिवॉर्ड पॉइंट्स
+   | • एयरपोर्ट लाउंज की सुविधा
+   | 
+   | जवाब में YES लिखें - हम आपको पर्सनलाइज़्ड कोट के साथ संपर्क करेंगे।
+   | 
+   | नियम एवं शर्तें लागू। रोकने के लिए STOP लिखें।
+
+#3 Neha Malhotra (C10856) | Standard | P(convert) 29% | expected annual value ₹2,314
+   Recommend: Aurora Voyager Credit Card - 44% of spend is travel and dining
+   Why now: Viewed credit card pages 3x in the last 30 days; No credit card with us yet; 44% of
+     spend is travel and dining
+   WhatsApp draft [template, hi, compliance OK]
+   | नमस्ते Neha जी 👋, Aurora Bank से Neha Kapoor की ओर से।
+   | 
+   | अक्सर यात्रा करते हैं? आपका कार्ड और ज़्यादा रिवॉर्ड दे सकता है। आप *Aurora Voyager Credit Card* के लिए पात्र हैं।
+   | 
+   | • यात्रा और डाइनिंग पर रिवॉर्ड पॉइंट्स
+   | • एयरपोर्ट लाउंज की सुविधा
+   | 
+   | जवाब में YES लिखें - हम आपको पर्सनलाइज़्ड कोट के साथ संपर्क करेंगे।
+   | 
+   | नियम एवं शर्तें लागू। रोकने के लिए STOP लिखें।
+
+#4 Manish Reddy (C10011) | Platinum | P(convert) 28% | expected annual value ₹2,213
+   Recommend: Aurora Voyager Credit Card - 43% of spend is travel and dining
+   Why now: Viewed credit card pages recently; No credit card with us yet; 43% of spend is
+     travel and dining
+   Also likely: Fixed Deposit (33%)
+   WhatsApp draft [template, en, compliance OK]
+   | Hello Manish 👋, Neha Kapoor here from Aurora Bank.
+   | 
+   | Frequent traveller? Your card could reward you more. You're eligible for the *Aurora Voyager Credit Card*.
+   | 
+   | • Reward points on travel and dining
+   | • Complimentary airport lounge access
+   | 
+   | Reply YES and I'll call you with a personalised quote.
+   | 
+   | T&C apply. Reply STOP to opt out.
+
+#5 Gurpreet Hegde (C10876) | Silver | P(convert) 23% | expected annual value ₹1,816
+   Recommend: Aurora Voyager Credit Card - 42% of spend is travel and dining
+   Why now: Viewed credit card pages recently; No credit card with us yet; 42% of spend is
+     travel and dining
+   Watch-outs: Was contacted in the last 30 days
+   WhatsApp draft [template, en, compliance OK]
+   | Hello Gurpreet 👋, Neha Kapoor here from Aurora Bank.
+   | 
+   | Frequent traveller? Your card could reward you more. You're eligible for the *Aurora Voyager Credit Card*.
+   | 
+   | • Reward points on travel and dining
+   | • Complimentary airport lounge access
+   | 
+   | Reply YES and I'll call you with a personalised quote.
+   | 
+   | T&C apply. Reply STOP to opt out.
+
+Drafts are NOT sent - review, then say 'export' to save them to the outbox. Ask 'why is #1 on top?', or tweak: 'in Hindi for the top 3', 'only Mumbai', 'top 5'.
+
+  --- how the agent handled this turn ---
+  intent [rules]: goals=['messages'] patch={'product': 'credit_card', 'horizon': 'this_week', 'top_n': 5} filters={'employment_types': ['salaried']} targets=[]
+  plan:
+   s1. search_customers     produces 'candidates' (needed by 'shortlist')
+   s2. build_features       produces 'features' (needed by 'shortlist')
+   s3. score_value          produces 'value_scores' (needed by 'shortlist')
+   s4. check_eligibility    produces 'eligibility' (needed by 'shortlist')
+   s5. score_propensity     produces 'propensity' (needed by 'shortlist')
+   s6. select_shortlist     produces 'shortlist' (needed by 'message_drafts')
+   s7. recommend_products   produces 'recommendations' (needed by 'message_drafts')
+   s8. generate_messages    produces 'message_drafts' (needed by 'messages')
+   s9. compliance_gate      produces 'messages' (requested)
+
+RM> Find the top 8 customers for a fixed deposit this quarter, priority and private segments
+
+Fixed Deposit | next 90 days | Whatsapp | priority/private
+Funnel: 300 in your book -> 33 match filters -> 23 contactable -> 17 eligible -> 17 above 8% likelihood -> top 8
+
+ #  Customer               Tier      P(conv)  Offer                                       
+------------------------------------------------------------------------------------------
+ 1  Priya Gupta            Platinum     94%   ~₹13.9 lakh @ 7.25%                         
+ 2  Komal Agarwal          Gold         88%   ~₹8.3 lakh @ 7.25%                          
+ 3  Manish Reddy           Platinum     70%   ~₹9.3 lakh @ 7.25%                          
+ 4  Faisal Trivedi         Gold         61%   ~₹18.3 lakh @ 7.25%                         
+ 5  Anjali Bhatia          Gold         61%   ~₹12 lakh @ 7.25%                           
+ 6  Pallavi Kapoor         Platinum     40%   ~₹7.7 lakh @ 7.25%                          
+ 7  Amit Bose              Gold         27%   ~₹1.6 lakh @ 7.25%                          
+ 8  Manish Patel           Gold         27%   ~₹1.2 lakh @ 7.25%                          
+Say 'generate messages' to draft WhatsApp outreach. Ask 'why is #1 on top?', or tweak: 'in Hindi for the top 3', 'only Mumbai', 'top 5'.
+
+  --- how the agent handled this turn ---
+  intent [rules]: goals=['shortlist'] patch={'product': 'fixed_deposit', 'horizon': 'this_quarter', 'top_n': 8} filters={'segments': ['priority', 'private']} targets=[]
+  plan:
+   s1. search_customers     produces 'candidates' (needed by 'shortlist')
+   s2. build_features       produces 'features' (needed by 'shortlist')
+   s3. score_value          produces 'value_scores' (needed by 'shortlist')
+   s4. check_eligibility    produces 'eligibility' (needed by 'shortlist')
+   s5. score_propensity     produces 'propensity' (needed by 'shortlist')
+   s6. select_shortlist     produces 'shortlist' (requested)
+
+RM> Find the 25 most likely customers for a personal loan this month
+
+Personal Loan | next 30 days | Whatsapp
+Funnel: 300 in your book -> 183 contactable -> 136 eligible -> 55 above 8% likelihood -> top 25
+
+ #  Customer               Tier      P(conv)  Offer                                       
+------------------------------------------------------------------------------------------
+ 1  Shweta Verma           Standard     75%   up to ₹5.1 lakh @ 10.49%, EMI ₹13,055 x 48m 
+ 2  Faisal Reddy           Silver       71%   up to ₹4.3 lakh @ 10.99%, EMI ₹11,111 x 48m 
+ 3  Tarun Shah             Silver       62%   up to ₹3.2 lakh @ 11.99%, EMI ₹8,425 x 48m  
+ 4  Harpreet Pillai        Platinum     45%   up to ₹25 lakh @ 10.74%, EMI ₹64,299 x 48m  
+ 5  Vikram Khan            Standard     45%   up to ₹9 lakh @ 11.99%, EMI ₹23,696 x 48m   
+ 6  Swati Gill             Gold         45%   up to ₹4.3 lakh @ 9.5%                      
+ 7  Karan Menon            Gold         45%   up to ₹3.9 lakh @ 9.5%                      
+ 8  Aisha Chopra           Gold         40%   up to ₹25 lakh @ 10.74%, EMI ₹64,299 x 48m  
+ 9  Mohit Gill             Standard     33%   up to ₹11.1 lakh @ 11.49%, EMI ₹28,953 x 48m
+10  Kavita Patel           Platinum     27%   up to ₹18.5 lakh @ 11.99%, EMI ₹48,709 x 48m
+11  Anil Joshi             Standard     27%   up to ₹13.5 lakh @ 10.49%, EMI ₹34,558 x 48m
+12  Amit Mehta             Silver       27%   up to ₹8.8 lakh @ 10.99%, EMI ₹22,740 x 48m 
+13  Aarti Verma            Standard     27%   up to ₹6.1 lakh @ 11.99%, EMI ₹16,061 x 48m 
+14  Rahul Banerjee         Standard     25%   up to ₹5.7 lakh @ 10.49%, EMI ₹14,591 x 48m 
+15  Rahul Gupta            Platinum     23%   up to ₹40 lakh @ 10.49%, EMI ₹1,02,394 x 48m
+16  Ishaan Sharma          Silver       23%   up to ₹16.5 lakh @ 10.49%, EMI ₹42,238 x 48m
+17  Meera Desai            Silver       21%   up to ₹10.8 lakh @ 10.99%, EMI ₹27,908 x 48m
+18  Aisha Thakur           Silver       21%   up to ₹7.1 lakh @ 10.99%, EMI ₹18,347 x 48m 
+19  Simran Reddy           Gold         21%   up to ₹7.9 lakh @ 9.5%                      
+20  Pallavi Hegde          Silver       21%   up to ₹3.8 lakh @ 13.49%, EMI ₹10,287 x 48m 
+21  Meera Nair             Platinum     20%   up to ₹9.2 lakh @ 10.99%, EMI ₹23,773 x 48m 
+22  Shalini Pillai         Silver       18%   up to ₹7.2 lakh @ 11.99%, EMI ₹18,957 x 48m 
+23  Pallavi Agarwal        Silver       15%   up to ₹16.7 lakh @ 10.49%, EMI ₹42,750 x 48m
+24  Varun Hegde            Standard     15%   up to ₹8.2 lakh @ 10.49%, EMI ₹20,991 x 48m 
+25  Nikhil Reddy           Gold         14%   up to ₹13.8 lakh @ 10.49%, EMI ₹35,326 x 48m
+Say 'generate messages' to draft WhatsApp outreach. Ask 'why is #1 on top?', or tweak: 'in Hindi for the top 3', 'only Mumbai', 'top 5'.
+
+  --- how the agent handled this turn ---
+  intent [rules]: goals=['shortlist'] patch={'product': 'personal_loan', 'horizon': 'this_month', 'top_n': 25, 'rank_by': 'likelihood'} filters={} targets=[]
+  plan:
+   s1. search_customers     produces 'candidates' (needed by 'shortlist')
+   s2. build_features       produces 'features' (needed by 'shortlist')
+   s3. score_value          produces 'value_scores' (needed by 'shortlist')
+   s4. check_eligibility    produces 'eligibility' (needed by 'shortlist')
+   s5. score_propensity     produces 'propensity' (needed by 'shortlist')
+   s6. select_shortlist     produces 'shortlist' (requested)

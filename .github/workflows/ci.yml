@@ -1,0 +1,54 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e ".[dev,aws]"          # dev = pytest, ruff, cfn-lint; aws = Bedrock client (boto3)
+      - name: Lint
+        run: ruff check .
+      - name: Validate the AWS CloudFormation template
+        run: cfn-lint deploy/aws/ec2.yaml
+      - name: Tests (offline: no credentials, no network calls to an LLM)
+        run: python -m pytest
+      - name: Offline smoke test of the whole CLI
+        env: { CRM_VAR_DIR: /tmp/crm }
+        run: |
+          python -m crm_agent seed --customers 400
+          python -m crm_agent --llm offline demo --scenario headline > /dev/null
+          python -m crm_agent eval
+      - name: Architecture diagram is in sync with layout.py
+        if: matrix.python == '3.12'
+        run: |
+          python -m crm_agent diagram
+          git diff --exit-code docs/architecture.drawio docs/architecture_live.html
+
+  image:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build
+        uses: docker/build-push-action@v6
+        with: { context: ., load: true, tags: "crm-agent:ci", cache-from: "type=gha", cache-to: "type=gha,mode=max" }
+      - name: Smoke test the container (offline, non-root)
+        run: |
+          docker run --rm crm-agent:ci --llm offline ask "Find the top 3 customers for a credit card this week" | tee out.txt
+          grep -q "Funnel:" out.txt
+          test "$(docker run --rm --entrypoint id crm-agent:ci -u)" != "0"

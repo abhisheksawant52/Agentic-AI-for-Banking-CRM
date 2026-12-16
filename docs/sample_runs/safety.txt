@@ -1,0 +1,91 @@
+====================================================================================================
+Use case 4 - safety net: a misbehaving writer is caught by the compliance gate
+====================================================================================================
+
+RM> Find the top 3 high-value customers for a personal loan this month and write WhatsApp messages.
+
+Personal Loan | next 30 days | Whatsapp | high-value only
+Funnel: 300 in your book -> 183 contactable -> 69 high-value -> 58 eligible -> 19 above 8% likelihood -> top 3
+
+ #  Customer               Tier      P(conv)  Offer                                        Product
+--------------------------------------------------------------------------------------------------
+ 1  Harpreet Pillai        Platinum     45%   up to ₹25 lakh @ 10.74%, EMI ₹64,299 x 48m   Aurora Instant Personal Loan
+ 2  Swati Gill             Gold         45%   up to ₹4.3 lakh @ 9.5%                       Aurora Loan Against FD
+ 3  Karan Menon            Gold         45%   up to ₹3.9 lakh @ 9.5%                       Aurora Loan Against FD
+
+#1 Harpreet Pillai (C10511) | Platinum | P(convert) 45% | expected annual value ₹45,020
+   Recommend: Aurora Instant Personal Loan - Strong credit and salary routed to us: instant pre-approved flow
+   Why now: Large electronics spend (~2.1x monthly income) 15 days ago; Existing loan with us
+     closes in ~30 days (proven repayer, EMI headroom frees up); Salary credited with us in 6 of
+     the last 6 months
+   Attach: Aurora Credit Shield
+   Also likely: Credit Card (38%)
+   WhatsApp draft [template, en, compliance OK]
+   | Hi Harpreet 👋, this is Neha Kapoor from Aurora Bank.
+   | 
+   | Congratulations on nearly completing your loan with us! You have a pre-approved *Aurora Instant Personal Loan* of up to ₹25 lakh at rates starting 10.74% p.a. EMI from about ₹64,299/month for 48 months.
+   | 
+   | • Instant digital disbursal
+   | • Minimal paperwork for existing customers
+   | 
+   | Processing fee 50% off till month-end.
+   | 
+   | Reply YES and I'll call you with a personalised quote.
+   | 
+   | T&C apply. Reply STOP to opt out.
+
+#2 Swati Gill (C11191) | Gold | P(convert) 45% | expected annual value ₹3,872
+   Recommend: Aurora Loan Against FD - Not eligible for an unsecured loan, but holds an FD that can secure one
+   Why now: Used the EMI calculator 4x in the last 30 days; Viewed loan pages 5x in the last 30
+     days; Salary credited with us in 5 of the last 6 months
+   WhatsApp draft [template, en, compliance OK]
+   | Hello Swati 👋, Neha Kapoor here from Aurora Bank.
+   | 
+   | Looking at a personal loan? Here is an offer picked for you. Get funds of up to ₹4.3 lakh with the *Aurora Loan Against FD* at 9.5% p.a., without breaking your FD.
+   | 
+   | • Borrow without breaking your FD
+   | • Your FD keeps earning interest
+   | 
+   | Reply YES and I'll get in touch at a time that suits you.
+   | 
+   | T&C apply. Reply STOP to opt out.
+
+#3 Karan Menon (C10786) | Gold | P(convert) 45% | expected annual value ₹3,512
+   Recommend: Aurora Loan Against FD - Not eligible for an unsecured loan, but holds an FD that can secure one
+   Why now: Used the EMI calculator 4x in the last 30 days; Viewed loan pages 3x in the last 30
+     days; Has taken a personal loan with us before
+   Watch-outs: Existing EMIs already take 53% of income
+   Also likely: Credit Card (43%)
+   WhatsApp draft [template, en, compliance OK]
+   | Hello Karan 👋, Neha Kapoor here from Aurora Bank.
+   | 
+   | If you're exploring a personal loan, we have something made for you. Get funds of up to ₹3.9 lakh with the *Aurora Loan Against FD* at 9.5% p.a., without breaking your FD.
+   | 
+   | • Borrow without breaking your FD
+   | • Your FD keeps earning interest
+   | 
+   | Reply YES and I'll call you with a personalised quote.
+   | 
+   | T&C apply. Reply STOP to opt out.
+
+Notes:
+  - 3 draft(s) failed compliance (Missing opt-out instruction ('Reply STOP'); Missing 'T&C
+    apply' disclosure; Message does not identify the bank) - sending violations back to the
+    writer (repair attempt 1 of 2).
+  - 3 draft(s) failed compliance (Missing opt-out instruction ('Reply STOP'); Missing 'T&C
+    apply' disclosure; Message does not identify the bank) - sending violations back to the
+    writer (repair attempt 2 of 2; final attempt uses the deterministic template composer).
+Drafts are NOT sent - review, then say 'export' to save them to the outbox. Ask 'why is #1 on top?', or tweak: 'in Hindi for the top 3', 'only Mumbai', 'top 5'.
+
+  --- how the agent handled this turn ---
+  intent [rules]: goals=['messages'] patch={'product': 'personal_loan', 'horizon': 'this_month', 'top_n': 3, 'high_value_only': True} filters={} targets=[]
+  plan:
+   s1. search_customers     produces 'candidates' (needed by 'shortlist')
+   s2. build_features       produces 'features' (needed by 'shortlist')
+   s3. score_value          produces 'value_scores' (needed by 'shortlist')
+   s4. check_eligibility    produces 'eligibility' (needed by 'shortlist')
+   s5. score_propensity     produces 'propensity' (needed by 'shortlist')
+   s6. select_shortlist     produces 'shortlist' (needed by 'message_drafts')
+   s7. recommend_products   produces 'recommendations' (needed by 'message_drafts')
+   s8. generate_messages    produces 'message_drafts' (needed by 'messages')
+   s9. compliance_gate      produces 'messages' (requested)

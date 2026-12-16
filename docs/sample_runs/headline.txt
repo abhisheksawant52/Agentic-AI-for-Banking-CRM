@@ -1,0 +1,272 @@
+====================================================================================================
+Use case 1 - the headline request, with full reasoning transparency
+====================================================================================================
+
+RM> Find high-value customers likely to convert for a personal loan this month and generate personalized WhatsApp messages.
+
+Personal Loan | next 30 days | Whatsapp | high-value only
+Funnel: 300 in your book -> 183 contactable -> 69 high-value -> 58 eligible -> 19 above 8% likelihood -> top 10
+
+ #  Customer               Tier      P(conv)  Offer                                        Product
+--------------------------------------------------------------------------------------------------
+ 1  Harpreet Pillai        Platinum     45%   up to ₹25 lakh @ 10.74%, EMI ₹64,299 x 48m   Aurora Instant Personal Loan
+ 2  Swati Gill             Gold         45%   up to ₹4.3 lakh @ 9.5%                       Aurora Loan Against FD
+ 3  Karan Menon            Gold         45%   up to ₹3.9 lakh @ 9.5%                       Aurora Loan Against FD
+ 4  Aisha Chopra           Gold         40%   up to ₹25 lakh @ 10.74%, EMI ₹64,299 x 48m   Aurora Instant Personal Loan
+ 5  Kavita Patel           Platinum     27%   up to ₹18.5 lakh @ 11.99%, EMI ₹48,709 x 48m Aurora Personal Loan
+ 6  Rahul Gupta            Platinum     23%   up to ₹40 lakh @ 10.49%, EMI ₹1,02,394 x 48m Aurora Personal Loan
+ 7  Simran Reddy           Gold         21%   up to ₹7.9 lakh @ 9.5%                       Aurora Loan Against FD
+ 8  Meera Nair             Platinum     20%   up to ₹9.2 lakh @ 10.99%, EMI ₹23,773 x 48m  Aurora Instant Personal Loan
+ 9  Nikhil Reddy           Gold         14%   up to ₹13.8 lakh @ 10.49%, EMI ₹35,326 x 48m Aurora Instant Personal Loan
+10  Imran Mishra           Gold         14%   up to ₹10.7 lakh @ 10.49%, EMI ₹27,390 x 48m Aurora Instant Personal Loan
+
+#1 Harpreet Pillai (C10511) | Platinum | P(convert) 45% | expected annual value ₹45,020
+   Recommend: Aurora Instant Personal Loan - Strong credit and salary routed to us: instant pre-approved flow
+   Why now: Large electronics spend (~2.1x monthly income) 15 days ago; Existing loan with us
+     closes in ~30 days (proven repayer, EMI headroom frees up); Salary credited with us in 6 of
+     the last 6 months
+   Attach: Aurora Credit Shield
+   Also likely: Credit Card (38%)
+   WhatsApp draft [template, en, compliance OK]
+   | Hi Harpreet 👋, this is Neha Kapoor from Aurora Bank.
+   | 
+   | Congratulations on nearly completing your loan with us! You have a pre-approved *Aurora Instant Personal Loan* of up to ₹25 lakh at rates starting 10.74% p.a. EMI from about ₹64,299/month for 48 months.
+   | 
+   | • Instant digital disbursal
+   | • Minimal paperwork for existing customers
+   | 
+   | Processing fee 50% off till month-end.
+   | 
+   | Reply YES and I'll call you with a personalised quote.
+   | 
+   | T&C apply. Reply STOP to opt out.
+
+#2 Swati Gill (C11191) | Gold | P(convert) 45% | expected annual value ₹3,872
+   Recommend: Aurora Loan Against FD - Not eligible for an unsecured loan, but holds an FD that can secure one
+   Why now: Used the EMI calculator 4x in the last 30 days; Viewed loan pages 5x in the last 30
+     days; Salary credited with us in 5 of the last 6 months
+   WhatsApp draft [template, en, compliance OK]
+   | Hello Swati 👋, Neha Kapoor here from Aurora Bank.
+   | 
+   | Looking at a personal loan? Here is an offer picked for you. Get funds of up to ₹4.3 lakh with the *Aurora Loan Against FD* at 9.5% p.a., without breaking your FD.
+   | 
+   | • Borrow without breaking your FD
+   | • Your FD keeps earning interest
+   | 
+   | Reply YES and I'll get in touch at a time that suits you.
+   | 
+   | T&C apply. Reply STOP to opt out.
+
+#3 Karan Menon (C10786) | Gold | P(convert) 45% | expected annual value ₹3,512
+   Recommend: Aurora Loan Against FD - Not eligible for an unsecured loan, but holds an FD that can secure one
+   Why now: Used the EMI calculator 4x in the last 30 days; Viewed loan pages 3x in the last 30
+     days; Has taken a personal loan with us before
+   Watch-outs: Existing EMIs already take 53% of income
+   Also likely: Credit Card (43%)
+   WhatsApp draft [template, en, compliance OK]
+   | Hello Karan 👋, Neha Kapoor here from Aurora Bank.
+   | 
+   | If you're exploring a personal loan, we have something made for you. Get funds of up to ₹3.9 lakh with the *Aurora Loan Against FD* at 9.5% p.a., without breaking your FD.
+   | 
+   | • Borrow without breaking your FD
+   | • Your FD keeps earning interest
+   | 
+   | Reply YES and I'll call you with a personalised quote.
+   | 
+   | T&C apply. Reply STOP to opt out.
+
+#4 Aisha Chopra (C10951) | Gold | P(convert) 40% | expected annual value ₹40,130
+   Recommend: Aurora Instant Personal Loan - Strong credit and salary routed to us: instant pre-approved flow
+   Why now: Existing loan with us closes in ~60 days (proven repayer, EMI headroom frees up);
+     Sizeable travel spend 12 days ago; Liquid balance is thin and spending is up vs. recent
+     months
+   Attach: Aurora Credit Shield
+   Also likely: Credit Card (35%)
+   WhatsApp draft [template, en, compliance OK]
+   | Hi Aisha 👋, this is Neha Kapoor from Aurora Bank.
+   | 
+   | Congratulations on nearly completing your loan with us! You have a pre-approved *Aurora Instant Personal Loan* of up to ₹25 lakh at rates starting 10.74% p.a. EMI from about ₹64,299/month for 48 months.
+   | 
+   | • Instant digital disbursal
+   | • Minimal paperwork for existing customers
+   | 
+   | Processing fee 50% off till month-end.
+   | 
+   | Reply YES and I'll get in touch at a time that suits you.
+   | 
+   | T&C apply. Reply STOP to opt out.
+
+#5 Kavita Patel (C10196) | Platinum | P(convert) 27% | expected annual value ₹19,899
+   Recommend: Aurora Personal Loan - Eligible for a standard personal loan
+   Why now: Viewed loan pages 3x in the last 30 days; High card utilisation (67%) -
+     consolidation opportunity; Salary credited with us in 5 of the last 6 months
+   Attach: Aurora Credit Shield
+   WhatsApp draft [template, hi, compliance OK]
+   | नमस्ते Kavita जी 👋, Aurora Bank से Neha Kapoor की ओर से।
+   | 
+   | अगर आप पर्सनल लोन देख रहे हैं, तो यह ऑफ़र आपके लिए है। आप *Aurora Personal Loan* के लिए पात्र हो सकते हैं - ₹18.5 लाख तक, ब्याज दर 11.99% p.a. से शुरू। 48 महीने के लिए EMI लगभग ₹48,709/माह से।
+   | 
+   | • 12 से 60 महीनों की लचीली अवधि
+   | • आसान ऑनलाइन आवेदन
+   | 
+   | महीने के अंत तक प्रोसेसिंग फीस पर 50% की छूट।
+   | 
+   | जवाब में YES लिखें - हम आपको पर्सनलाइज़्ड कोट के साथ संपर्क करेंगे।
+   | 
+   | नियम एवं शर्तें लागू। रोकने के लिए STOP लिखें।
+
+#6 Rahul Gupta (C11426) | Platinum | P(convert) 23% | expected annual value ₹37,040
+   Recommend: Aurora Personal Loan - Eligible for a standard personal loan
+   Why now: Existing loan with us closes in ~30 days (proven repayer, EMI headroom frees up);
+     Sizeable education spend 3 days ago; Strong credit profile - smooth approval expected
+   Attach: Aurora Credit Shield
+   Also likely: Credit Card (18%)
+   WhatsApp draft [template, hi, compliance OK]
+   | नमस्ते Rahul जी 👋, Aurora Bank से Neha Kapoor की ओर से।
+   | 
+   | आपका लोन लगभग पूरा होने को है - बधाई! आप *Aurora Personal Loan* के लिए पात्र हो सकते हैं - ₹40 लाख तक, ब्याज दर 10.49% p.a. से शुरू। 48 महीने के लिए EMI लगभग ₹1,02,394/माह से।
+   | 
+   | • 12 से 60 महीनों की लचीली अवधि
+   | • आसान ऑनलाइन आवेदन
+   | 
+   | महीने के अंत तक प्रोसेसिंग फीस पर 50% की छूट।
+   | 
+   | जवाब में YES लिखें - हम आपको पर्सनलाइज़्ड कोट के साथ संपर्क करेंगे।
+   | 
+   | नियम एवं शर्तें लागू। रोकने के लिए STOP लिखें।
+
+#7 Simran Reddy (C10016) | Gold | P(convert) 21% | expected annual value ₹3,384
+   Recommend: Aurora Loan Against FD - Not eligible for an unsecured loan, but holds an FD that can secure one
+   Why now: Existing loan with us closes in ~30 days (proven repayer, EMI headroom frees up);
+     Salary credited with us in 6 of the last 6 months; Salary credits up 18% recently
+   WhatsApp draft [template, hi, compliance OK]
+   | नमस्ते Simran जी 👋, Aurora Bank से Neha Kapoor की ओर से।
+   | 
+   | आपका लोन लगभग पूरा होने को है - बधाई! FD तोड़े बिना *Aurora Loan Against FD* से ₹7.9 लाख तक की राशि पाएँ, 9.5% p.a. की दर से।
+   | 
+   | • FD तोड़े बिना लोन लें
+   | • आपकी FD पर ब्याज मिलता रहेगा
+   | 
+   | जवाब में YES लिखें - हम आपको पर्सनलाइज़्ड कोट के साथ संपर्क करेंगे।
+   | 
+   | नियम एवं शर्तें लागू। रोकने के लिए STOP लिखें।
+
+#8 Meera Nair (C10116) | Platinum | P(convert) 20% | expected annual value ₹7,279
+   Recommend: Aurora Instant Personal Loan - Strong credit and salary routed to us: instant pre-approved flow
+   Why now: Existing loan with us closes in ~60 days (proven repayer, EMI headroom frees up);
+     Salary credited with us in 6 of the last 6 months; Strong credit profile - smooth approval
+     expected
+   Attach: Aurora Credit Shield
+   WhatsApp draft [template, hi, compliance OK]
+   | नमस्ते Meera जी 👋, Aurora Bank से Neha Kapoor की ओर से।
+   | 
+   | आपका लोन लगभग पूरा होने को है - बधाई! आपके लिए *Aurora Instant Personal Loan* प्री-अप्रूव्ड है - ₹9.2 लाख तक, ब्याज दर 10.99% p.a. से शुरू। 48 महीने के लिए EMI लगभग ₹23,773/माह से।
+   | 
+   | • तुरंत डिजिटल डिस्बर्समेंट
+   | • मौजूदा ग्राहकों के लिए न्यूनतम दस्तावेज़
+   | 
+   | महीने के अंत तक प्रोसेसिंग फीस पर 50% की छूट।
+   | 
+   | जवाब में YES लिखें - हम आपको पर्सनलाइज़्ड कोट के साथ संपर्क करेंगे।
+   | 
+   | नियम एवं शर्तें लागू। रोकने के लिए STOP लिखें।
+
+#9 Nikhil Reddy (C10316) | Gold | P(convert) 14% | expected annual value ₹7,833
+   Recommend: Aurora Instant Personal Loan - Strong credit and salary routed to us: instant pre-approved flow
+   Why now: Has taken a personal loan with us before; Salary credited with us in 6 of the last 6
+     months; Strong credit profile - smooth approval expected
+   Attach: Aurora Credit Shield
+   Also likely: Credit Card (29%)
+   WhatsApp draft [template, hi, compliance OK]
+   | नमस्ते Nikhil जी 👋, Aurora Bank से Neha Kapoor की ओर से।
+   | 
+   | हमारे सम्मानित ग्राहक के रूप में आपके लिए एक ख़ास ऑफ़र है। आपके लिए *Aurora Instant Personal Loan* प्री-अप्रूव्ड है - ₹13.8 लाख तक, ब्याज दर 10.49% p.a. से शुरू। 48 महीने के लिए EMI लगभग ₹35,326/माह से।
+   | 
+   | • तुरंत डिजिटल डिस्बर्समेंट
+   | • मौजूदा ग्राहकों के लिए न्यूनतम दस्तावेज़
+   | 
+   | महीने के अंत तक प्रोसेसिंग फीस पर 50% की छूट।
+   | 
+   | जवाब में YES लिखें - हम आपको पर्सनलाइज़्ड कोट के साथ संपर्क करेंगे।
+   | 
+   | नियम एवं शर्तें लागू। रोकने के लिए STOP लिखें।
+
+#10 Imran Mishra (C11326) | Gold | P(convert) 14% | expected annual value ₹6,073
+   Recommend: Aurora Instant Personal Loan - Strong credit and salary routed to us: instant pre-approved flow
+   Why now: Has taken a personal loan with us before; Salary credited with us in 6 of the last 6
+     months; Strong credit profile - smooth approval expected
+   Attach: Aurora Credit Shield
+   WhatsApp draft [template, en, compliance OK]
+   | Hello Imran 👋, Neha Kapoor here from Aurora Bank.
+   | 
+   | As a valued customer, we have a special offer for you. You have a pre-approved *Aurora Instant Personal Loan* of up to ₹10.7 lakh at rates starting 10.49% p.a. EMI from about ₹27,390/month for 48 months.
+   | 
+   | • Instant digital disbursal
+   | • Minimal paperwork for existing customers
+   | 
+   | Processing fee 50% off till month-end.
+   | 
+   | Reply YES and I'll get in touch at a time that suits you.
+   | 
+   | T&C apply. Reply STOP to opt out.
+
+Drafts are NOT sent - review, then say 'export' to save them to the outbox. Ask 'why is #1 on top?', or tweak: 'in Hindi for the top 3', 'only Mumbai', 'top 5'.
+
+  --- how the agent handled this turn ---
+  intent [rules]: goals=['messages'] patch={'product': 'personal_loan', 'horizon': 'this_month', 'high_value_only': True} filters={} targets=[]
+  plan:
+   s1. search_customers     produces 'candidates' (needed by 'shortlist')
+   s2. build_features       produces 'features' (needed by 'shortlist')
+   s3. score_value          produces 'value_scores' (needed by 'shortlist')
+   s4. check_eligibility    produces 'eligibility' (needed by 'shortlist')
+   s5. score_propensity     produces 'propensity' (needed by 'shortlist')
+   s6. select_shortlist     produces 'shortlist' (needed by 'message_drafts')
+   s7. recommend_products   produces 'recommendations' (needed by 'message_drafts')
+   s8. generate_messages    produces 'message_drafts' (needed by 'messages')
+   s9. compliance_gate      produces 'messages' (requested)
+
+RM> Why is #1 ranked on top?
+
+Why Harpreet Pillai (C10511) is #1
+  Value 65.8 (Platinum) = balance 50x0.35 + income 74x0.3 + depth 40x0.15 + tenure 100x0.1 + primary_bank 100x0.1
+  Likelihood 45% over 30 days (30-day odds 45%); logit -0.20 = intercept -3.2
+     +1.2  Large electronics spend (~2.1x monthly income) 15 days ago
+     +1.0  Existing loan with us closes in ~30 days (proven repayer, EMI headroom frees up)
+     +0.5  Salary credited with us in 6 of the last 6 months
+     +0.3  Strong credit profile - smooth approval expected
+  Eligible: offer ₹25 lakh @ 10.74% for 48m; obligations 8% -> 41% of income after the new EMI
+  Ranked by likelihood. For reference, expected value = 45% x annual revenue ₹1 lakh = ₹45,020
+
+Method: contactable -> high-value -> eligible -> likelihood floor -> ranked by likelihood.
+Funnel: 300 in your book -> 183 contactable -> 69 high-value -> 58 eligible -> 19 above 8% likelihood -> top 10
+
+  --- how the agent handled this turn ---
+  intent [rules]: goals=['explanation'] patch={} filters={} targets=['1']
+  plan:
+   s1. explain_customer     produces 'explanation' (requested)
+
+RM> Why isn't Faisal Trivedi on the list?
+
+Faisal Trivedi (C10086) is NOT on the list: fails eligibility policy.
+  Credit score below 700
+  Value 61.9 (Gold); likelihood 3%
+
+Method: contactable -> high-value -> eligible -> likelihood floor -> ranked by likelihood.
+Funnel: 300 in your book -> 183 contactable -> 69 high-value -> 58 eligible -> 19 above 8% likelihood -> top 10
+
+  --- how the agent handled this turn ---
+  intent [rules]: goals=['explanation'] patch={} filters={} targets=[]
+  plan:
+   s1. explain_customer     produces 'explanation' (requested)
+
+RM> Why is Varun Kulkarni not there?
+
+Varun Kulkarni (C10021) is NOT on the list: No WhatsApp opt-in on file
+
+Method: contactable -> high-value -> eligible -> likelihood floor -> ranked by likelihood.
+Funnel: 300 in your book -> 183 contactable -> 69 high-value -> 58 eligible -> 19 above 8% likelihood -> top 10
+
+  --- how the agent handled this turn ---
+  intent [rules]: goals=['explanation'] patch={} filters={} targets=[]
+  plan:
+   s1. explain_customer     produces 'explanation' (requested)

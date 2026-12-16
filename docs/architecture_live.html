@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Banking CRM Agent - live architecture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0f1720; --panel:#17212c; --ink:#e8eef4; --muted:#8fa1b3; --hot:#ff922b; --ok:#2b8a3e; --bad:#e03131; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.4 "Segoe UI",system-ui,sans-serif; display:flex; flex-direction:column; height:100vh; }
+  header { display:flex; gap:14px; align-items:center; padding:8px 14px; background:#101a24; border-bottom:1px solid #243342; flex-wrap:wrap; }
+  header h1 { font-size:15px; margin:0 8px 0 0; font-weight:600; }
+  .pill { padding:2px 10px; border-radius:99px; font-size:12px; background:#23323f; color:var(--muted); }
+  .pill.live { background:#143d27; color:#69db7c; } .pill.wait { background:#3d3314; color:#ffd43b; } .pill.off { background:#3d1a1a; color:#ff8787; }
+  button, label.btn { background:#22364a; color:var(--ink); border:1px solid #33506b; border-radius:6px; padding:4px 10px; cursor:pointer; font:inherit; }
+  button:hover, label.btn:hover { background:#2c4660; }
+  input[type=range] { vertical-align:middle; width:110px; }
+  main { flex:1; display:flex; min-height:0; }
+  #stage { flex:1; min-width:0; padding:6px; background:#fff; }
+  #stage svg { width:100%; height:100%; display:block; }
+  aside { width:360px; background:var(--panel); border-left:1px solid #243342; display:flex; flex-direction:column; min-height:0; }
+  #turn { padding:10px 12px; border-bottom:1px solid #243342; }
+  #turn small { color:var(--muted); display:block; }
+  #utt { font-weight:600; margin-top:2px; max-height:72px; overflow:auto; }
+  #log { flex:1; overflow:auto; padding:6px 10px; font-family:Consolas,monospace; font-size:11.5px; }
+  .ev { padding:2px 0; border-bottom:1px dotted #26394a; }
+  .ev b { color:#74c0fc; display:inline-block; min-width:78px; } .ev.crit b { color:#ffd43b; } .ev.bad b { color:#ff8787; } .ev.ok b { color:#69db7c; }
+  .ev i { color:var(--muted); font-style:normal; }
+  #legend { padding:8px 12px; border-top:1px solid #243342; color:var(--muted); font-size:12px; }
+  .sw { display:inline-block; width:11px; height:11px; border-radius:3px; margin:0 4px -1px 8px; border:2px solid; }
+
+  /* ---- diagram ---- */
+  body.embed header, body.embed aside { display:none; } body.embed #stage { padding:0; }
+  .group rect { stroke:#b8c2cc; stroke-width:1.5; }
+  .group text.gt { font:600 12px "Segoe UI",sans-serif; fill:#37474f; }
+  .group.active rect { stroke:var(--hot); stroke-width:3; }
+  .node rect { fill:var(--fill); stroke:var(--stroke); stroke-width:2; transition:fill .25s, stroke-width .25s; }
+  .node text.l { font:600 12px "Segoe UI",sans-serif; fill:#1b1b1b; text-anchor:middle; }
+  .node.small text.l { font-size:11px; }
+  .node text.s { font:9.5px "Segoe UI",sans-serif; fill:#555; text-anchor:middle; }
+  .node.active rect { stroke:var(--hot); stroke-width:4.5; fill:#fff3bf; filter:drop-shadow(0 0 7px var(--hot)); }
+  .node.done rect { stroke:var(--ok); fill:#e3fafc; }
+  .node.done.tool rect { fill:#b2f2bb; stroke-width:3.5; }
+  .node.error rect { stroke:var(--bad); stroke-width:4; fill:#ffe3e3; }
+  .edge .line { fill:none; stroke:var(--c); stroke-width:2; stroke-dasharray:10 5; opacity:.55; animation:flow 1.4s linear infinite; }
+  .edge.opt .line { stroke-dasharray:2 6; }
+  .edge .head { fill:var(--c); opacity:.65; }
+  .edge text { font:10px "Segoe UI",sans-serif; fill:#333; paint-order:stroke; stroke:#fff; stroke-width:3.5px; stroke-linejoin:round; }
+  .edge.active .line { stroke:var(--hot); stroke-width:4.5; opacity:1; animation-duration:.4s; filter:drop-shadow(0 0 4px var(--hot)); }
+  .edge.active .head { fill:var(--hot); opacity:1; }
+  @keyframes flow { to { stroke-dashoffset:-30; } }
+  @media (prefers-reduced-motion: reduce) { .edge .line { animation:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Banking CRM Agent - live architecture</h1>
+  <span id="status" class="pill wait">starting</span>
+  <span class="pill" id="mode"></span>
+  <label>speed <input id="speed" type="range" min="0.5" max="4" step="0.5" value="1"> <span id="speedv">1x</span></label>
+  <button id="btnSample">Play sample flow</button>
+  <button id="btnReplay">Replay last turn</button>
+  <label class="btn" id="fileLbl">Load trace (.jsonl)<input id="file" type="file" accept=".jsonl,.json,.txt" hidden></label>
+  <button id="btnClear">Reset</button>
+</header>
+<main>
+  <div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <aside>
+    <div id="turn"><small id="turnlbl">waiting for the agent...</small><div id="utt"></div></div>
+    <div id="log"></div>
+    <div id="legend"><span class="sw" style="border-color:#ff922b;background:#fff3bf"></span>running
+      <span class="sw" style="border-color:#2b8a3e;background:#d3f9d8"></span>done
+      <span class="sw" style="border-color:#e03131;background:#ffe3e3"></span>failed / halted<br>
+      Pink dotted arrows are the optional LLM path.</div>
+  </aside>
+</main>
+<script>
+const L = {"w": 1500, "h": 770, "palette": {"actor": ["#f1f3f5", "#868e96"], "orch": ["#e7f0ff", "#3b6fd4"], "state": ["#f1e8ff", "#7e57c2"], "tool": ["#e6f6ec", "#2f9e5b"], "domain": ["#fff3e0", "#ef8a17"], "data": ["#e3f6f8", "#1a8a99"], "llm": ["#fde8ef", "#d6336c"], "out": ["#fff9db", "#c99a06"]}, "group_fill": {"core": "#f5f9ff", "tools": "#f4fbf7", "domain": "#fffaf2", "data": "#f4fbfc"}, "groups": [{"id": "g_core", "label": "Orchestration", "x": 30, "y": 115, "w": 990, "h": 255, "style": "core"}, {"id": "g_tools", "label": "Tool layer  -  every tool declares requires / provides / params", "x": 30, "y": 410, "w": 990, "h": 190, "style": "tools"}, {"id": "g_domain", "label": "Domain logic  -  pure functions, no I/O, unit-tested", "x": 30, "y": 630, "w": 990, "h": 110, "style": "domain"}, {"id": "g_data", "label": "Data & services", "x": 1060, "y": 115, "w": 400, "h": 625, "style": "data"}], "nodes": [{"id": "rm", "label": "Relationship Manager", "sub": "natural-language request", "x": 40, "y": 20, "w": 160, "h": 70, "kind": "actor"}, {"id": "cli", "label": "CLI / chat", "sub": "REPL | ask | demo | live view", "x": 250, "y": 20, "w": 180, "h": 70, "kind": "actor"}, {"id": "planner", "label": "1  Intent Planner", "sub": "LLM (JSON) | rule fallback", "x": 50, "y": 160, "w": 160, "h": 80, "kind": "orch"}, {"id": "reconcile", "label": "2  Reconcile", "sub": "patch params, invalidate stale", "x": 250, "y": 160, "w": 160, "h": 80, "kind": "orch"}, {"id": "plan_builder", "label": "3  Plan Builder", "sub": "backward-chain tool contracts", "x": 450, "y": 160, "w": 160, "h": 80, "kind": "orch"}, {"id": "executor", "label": "4  Executor", "sub": "run steps, trace, isolate faults", "x": 650, "y": 160, "w": 170, "h": 80, "kind": "orch"}, {"id": "critic", "label": "5  Critic", "sub": "relax, repair, halt", "x": 860, "y": 160, "w": 140, "h": 80, "kind": "orch"}, {"id": "responder", "label": "6  Responder", "sub": "drafts only, never auto-sent", "x": 50, "y": 275, "w": 160, "h": 80, "kind": "orch"}, {"id": "session_state", "label": "Session State (JSON)", "sub": "params | artifacts | memo | per-customer prefs", "x": 250, "y": 275, "w": 360, "h": 80, "kind": "state"}, {"id": "llm", "label": "LLM provider (optional)", "sub": "schema-constrained JSON, auto-fallback offline", "x": 1085, "y": 150, "w": 350, "h": 80, "kind": "llm"}, {"id": "trace", "label": "Trace  (var/trace.jsonl)", "sub": "plan | steps | critic | replan events", "x": 1085, "y": 260, "w": 350, "h": 70, "kind": "data"}, {"id": "live", "label": "Live architecture view", "sub": "this diagram, animated by real events", "x": 1085, "y": 350, "w": 350, "h": 70, "kind": "out"}, {"id": "db", "label": "CRM database (SQLite)", "sub": "read-only | RM-scoped repository | bound SQL", "x": 1085, "y": 460, "w": 350, "h": 85, "kind": "data"}, {"id": "outbox", "label": "Outbox", "sub": "CSV + JSON | PENDING_RM_APPROVAL", "x": 1085, "y": 590, "w": 350, "h": 70, "kind": "out"}, {"id": "search_customers", "label": "search_customers", "sub": "consent | DND | KYC", "x": 45, "y": 450, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "build_features", "label": "build_features", "sub": "6m txns -> signals", "x": 205, "y": 450, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "score_value", "label": "score_value", "sub": "0-100 + tier", "x": 365, "y": 450, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "check_eligibility", "label": "check_eligibility", "sub": "policy + offer sizing", "x": 525, "y": 450, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "score_propensity", "label": "score_propensity", "sub": "explainable scorecard", "x": 685, "y": 450, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "select_shortlist", "label": "select_shortlist", "sub": "filter | rank | top N", "x": 845, "y": 450, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "recommend_products", "label": "recommend_products", "sub": "variant + attach", "x": 45, "y": 525, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "generate_messages", "label": "generate_messages", "sub": "LLM or template", "x": 205, "y": 525, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "compliance_gate", "label": "compliance_gate", "sub": "mandatory checks", "x": 365, "y": 525, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "export_drafts", "label": "export_drafts", "sub": "pending approval", "x": 525, "y": 525, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "explain_customer", "label": "explain_customer", "sub": "why / why not", "x": 685, "y": 525, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "customer_profile", "label": "customer_profile", "sub": "360 snapshot", "x": 845, "y": 525, "w": 145, "h": 56, "kind": "tool", "tool": true}, {"id": "d_features", "label": "features", "sub": "", "x": 45, "y": 675, "w": 125, "h": 50, "kind": "domain"}, {"id": "d_value", "label": "value", "sub": "", "x": 183, "y": 675, "w": 125, "h": 50, "kind": "domain"}, {"id": "d_eligibility", "label": "eligibility", "sub": "", "x": 321, "y": 675, "w": 125, "h": 50, "kind": "domain"}, {"id": "d_scorecards", "label": "scorecards", "sub": "", "x": 459, "y": 675, "w": 125, "h": 50, "kind": "domain"}, {"id": "d_recommend", "label": "recommend", "sub": "", "x": 597, "y": 675, "w": 125, "h": 50, "kind": "domain"}, {"id": "d_compliance", "label": "compliance", "sub": "", "x": 735, "y": 675, "w": 125, "h": 50, "kind": "domain"}, {"id": "d_messaging", "label": "messaging", "sub": "", "x": 873, "y": 675, "w": 125, "h": 50, "kind": "domain"}], "edges": [{"id": "rm__cli", "src": "rm", "dst": "cli", "a": [200, 55], "b": [250, 55], "label": "request", "via": [], "both": false, "dashed": false, "side": "right"}, {"id": "cli__planner", "src": "cli", "dst": "planner", "a": [340, 90], "b": [130, 160], "label": "utterance", "via": [[340, 100], [130, 100]], "both": false, "dashed": false, "side": "right"}, {"id": "planner__llm", "src": "planner", "dst": "llm", "a": [178, 160], "b": [1260, 150], "label": "optional: intent as JSON", "via": [[178, 108], [1260, 108]], "both": false, "dashed": true, "side": "right"}, {"id": "planner__reconcile", "src": "planner", "dst": "reconcile", "a": [210, 200], "b": [250, 200], "label": "", "via": [], "both": false, "dashed": false, "side": "right"}, {"id": "reconcile__plan_builder", "src": "reconcile", "dst": "plan_builder", "a": [410, 200], "b": [450, 200], "label": "", "via": [], "both": false, "dashed": false, "side": "right"}, {"id": "plan_builder__executor", "src": "plan_builder", "dst": "executor", "a": [610, 200], "b": [650, 200], "label": "", "via": [], "both": false, "dashed": false, "side": "right"}, {"id": "executor__critic", "src": "executor", "dst": "critic", "a": [820, 200], "b": [860, 200], "label": "", "via": [], "both": true, "dashed": false, "side": "right"}, {"id": "reconcile__session_state", "src": "reconcile", "dst": "session_state", "a": [330, 240], "b": [330, 275], "label": "read / patch", "via": [], "both": true, "dashed": false, "side": "right"}, {"id": "session_state__plan_builder", "src": "session_state", "dst": "plan_builder", "a": [530, 275], "b": [530, 240], "label": "cache", "via": [], "both": false, "dashed": false, "side": "right"}, {"id": "executor__g_tools", "src": "executor", "dst": "g_tools", "a": [735, 240], "b": [735, 410], "label": "run step (inputs checked vs. contract)", "via": [], "both": false, "dashed": false, "side": "right"}, {"id": "g_tools__session_state", "src": "g_tools", "dst": "session_state", "a": [430, 410], "b": [430, 355], "label": "artifacts", "via": [], "both": true, "dashed": false, "side": "right"}, {"id": "session_state__responder", "src": "session_state", "dst": "responder", "a": [250, 315], "b": [210, 315], "label": "", "via": [], "both": false, "dashed": false, "side": "right"}, {"id": "responder__rm", "src": "responder", "dst": "rm", "a": [50, 315], "b": [40, 55], "label": "answer", "via": [[14, 315], [14, 55]], "both": false, "dashed": false, "side": "rot"}, {"id": "g_tools__db", "src": "g_tools", "dst": "db", "a": [1020, 505], "b": [1085, 505], "label": "SQL", "via": [], "both": false, "dashed": false, "side": "right"}, {"id": "g_tools__llm", "src": "g_tools", "dst": "llm", "a": [1020, 470], "b": [1085, 190], "label": "", "via": [[1040, 470], [1040, 190]], "both": false, "dashed": true, "side": "right"}, {"id": "g_tools__outbox", "src": "g_tools", "dst": "outbox", "a": [1020, 560], "b": [1085, 625], "label": "", "via": [[1050, 560], [1050, 625]], "both": false, "dashed": false, "side": "right"}, {"id": "g_tools__g_domain", "src": "g_tools", "dst": "g_domain", "a": [525, 600], "b": [525, 630], "label": "pure calls", "via": [], "both": false, "dashed": false, "side": "right"}, {"id": "executor__trace", "src": "executor", "dst": "trace", "a": [735, 160], "b": [1085, 295], "label": "events", "via": [[735, 125], [1052, 125], [1052, 295]], "both": false, "dashed": false, "side": "right"}, {"id": "trace__live", "src": "trace", "dst": "live", "a": [1260, 330], "b": [1260, 350], "label": "", "via": [], "both": false, "dashed": false, "side": "right"}], "tool_resources": {"search_customers": ["g_tools__db"], "build_features": ["g_tools__db", "g_tools__g_domain"], "score_value": ["g_tools__g_domain"], "check_eligibility": ["g_tools__g_domain"], "score_propensity": ["g_tools__g_domain"], "select_shortlist": ["g_tools__g_domain"], "recommend_products": ["g_tools__db", "g_tools__g_domain"], "generate_messages": ["g_tools__llm", "g_tools__db", "g_tools__g_domain"], "compliance_gate": ["g_tools__g_domain"], "export_drafts": ["g_tools__outbox"], "explain_customer": ["g_tools__db"], "customer_profile": ["g_tools__db", "g_tools__g_domain"]}};
+const MODE = "standalone";            // "server": tails the agent's trace file live | "standalone": replays files / sample
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const svg = $("svg"); svg.setAttribute("viewBox", `0 0 ${L.w} ${L.h}`);
+const nodeEl = {}, edgeEl = {}, boxes = {};
+
+// ---------------------------------------------------------------- build the diagram
+for (const g of L.groups) {
+  const grp = el("g", { class: "group", id: "n-" + g.id }, svg); boxes[g.id] = g; nodeEl[g.id] = grp;
+  el("rect", { x: g.x, y: g.y, width: g.w, height: g.h, rx: 10, fill: L.group_fill[g.style] }, grp);
+  const t = el("text", { class: "gt", x: g.x + 12, y: g.y + 18 }, grp); t.textContent = g.label;
+}
+for (const e of L.edges) {
+  const src = boxes[e.src] || L.nodes.find(n => n.id === e.src);
+  const color = e.dashed ? "#d6336c" : ((src && src.kind) ? L.palette[src.kind][1] : "#2f9e5b");
+  const g = el("g", { class: "edge" + (e.dashed ? " opt" : ""), id: "e-" + e.id, style: `--c:${color}` }, svg); edgeEl[e.id] = g;
+  const pts = [e.a, ...e.via, e.b];
+  el("path", { class: "line", d: "M" + pts.map(p => p.join(",")).join(" L") }, g);
+  const head = (p, q) => { const dx = p[0] - q[0], dy = p[1] - q[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, s = 10;
+    const bx = p[0] - ux * s, by = p[1] - uy * s;
+    el("polygon", { class: "head", points: `${p[0]},${p[1]} ${bx - uy * 5},${by + ux * 5} ${bx + uy * 5},${by - ux * 5}` }, g); };
+  head(pts[pts.length - 1], pts[pts.length - 2]);
+  if (e.both) head(pts[0], pts[1]);
+  if (e.label) {
+    let best = 0, seg = [pts[0], pts[1]];
+    for (let i = 0; i < pts.length - 1; i++) { const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); if (d > best) { best = d; seg = [pts[i], pts[i + 1]]; } }
+    const horiz = Math.abs(seg[1][1] - seg[0][1]) < 1;
+    const mx = (seg[0][0] + seg[1][0]) / 2, my = (seg[0][1] + seg[1][1]) / 2;
+    const side = e.side || "right";
+    const attrs = horiz ? { x: mx, y: my - 6, "text-anchor": "middle" }
+      : side === "left" ? { x: mx - 7, y: my + 3, "text-anchor": "end" }
+      : side === "rot" ? { x: mx - 5, y: my, "text-anchor": "middle", transform: `rotate(-90 ${mx - 5} ${my})` }
+      : { x: mx + 7, y: my + 3 };
+    const t = el("text", attrs, g); t.textContent = e.label;
+  }
+}
+for (const n of L.nodes) {
+  boxes[n.id] = n; const [fill, stroke] = L.palette[n.kind];
+  const g = el("g", { class: `node ${n.kind}${n.h <= 56 ? " small" : ""}${n.tool ? " tool" : ""}`, id: "n-" + n.id, style: `--fill:${fill};--stroke:${stroke}` }, svg); nodeEl[n.id] = g;
+  el("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 10 }, g);
+  const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
+  const a = el("text", { class: "l", x: cx, y: n.sub ? cy - 3 : cy + 4 }, g); a.textContent = n.label;
+  if (n.sub) { const b = el("text", { class: "s", x: cx, y: cy + 13 }, g); b.textContent = n.sub; }
+}
+
+// ---------------------------------------------------------------- state helpers
+const cls = (e, c, on) => e && e.classList.toggle(c, on);
+function clearActive() { for (const k in nodeEl) cls(nodeEl[k], "active", false); for (const k in edgeEl) cls(edgeEl[k], "active", false); }
+function resetAll() { clearActive(); for (const k in nodeEl) { cls(nodeEl[k], "done", false); cls(nodeEl[k], "error", false); } }
+const SINKS = new Set(["db", "llm", "outbox", "g_domain", "trace", "live", "g_tools"]);
+function activate(nodes = [], edges = []) {
+  clearActive();
+  const nset = new Set(nodes);
+  for (const id of edges) { const e = L.edges.find(x => x.id === id); if (!e) continue; cls(edgeEl[id], "active", true); if (SINKS.has(e.dst)) nset.add(e.dst); }
+  if (edges.includes("executor__trace")) { cls(edgeEl["trace__live"], "active", true); nset.add("live"); }
+  for (const id of nset) cls(nodeEl[id], "active", true);
+}
+const done = ids => ids.forEach(i => cls(nodeEl[i], "done", true));
+const fail = ids => ids.forEach(i => { cls(nodeEl[i], "error", true); cls(nodeEl[i], "done", false); });
+
+// ---------------------------------------------------------------- event -> animation
+let firstStep = true;
+function apply(ev) {
+  const T = ev.tool;
+  switch (ev.kind) {
+    case "turn_start": resetAll(); firstStep = true; activate(["rm", "cli"], ["rm__cli"]); $("utt").textContent = ev.utterance || ""; $("turnlbl").textContent = "turn " + ev.turn + (ev.sample ? " (sample flow)" : ""); break;
+    case "intent": done(["rm", "cli"]); activate(["planner"].concat(ev.source === "llm" ? ["llm"] : []), ["cli__planner"].concat(ev.source === "llm" ? ["planner__llm"] : [])); break;
+    case "invalidate": done(["planner"]); activate(["reconcile", "session_state"], ["planner__reconcile", "reconcile__session_state"]); break;
+    case "plan": done(["reconcile"]); activate(["plan_builder"], ["reconcile__plan_builder", "session_state__plan_builder"]); break;
+    case "step_start": {
+      if (firstStep) { done(["plan_builder"]); firstStep = false; }
+      const res = (L.tool_resources[T] || []).slice();
+      activate(["executor", T], ["plan_builder__executor", "executor__g_tools", "executor__trace"].concat(res)); break; }
+    case "step_end": done([T]); activate(["executor", T], ["g_tools__session_state"]); break;
+    case "step_error": fail([T]); break;
+    case "critic": activate(["critic", "executor"], ["executor__critic"]); break;
+    case "replan": activate(["critic", "executor"], ["executor__critic"]); break;
+    case "halt": fail(["critic"]); break;
+    case "turn_end": done(["executor", "critic", "session_state"]); activate(["responder", "rm"], ["session_state__responder", "responder__rm"]); setTimeout(() => done(["responder"]), 500); break;
+  }
+  log(ev);
+}
+const DWELL = { turn_start: 550, intent: 650, invalidate: 550, plan: 700, step_start: 380, step_end: 480, critic: 900, replan: 450, halt: 900, turn_end: 1000, step_error: 900 };
+
+function log(ev) {
+  const d = document.createElement("div"); let k = ev.kind, txt = "", c = "";
+  const t = new Date((ev.ts || Date.now() / 1000) * 1000).toLocaleTimeString();
+  if (k === "intent") txt = `[${ev.source}] goals=${JSON.stringify(ev.goals)} ${Object.keys(ev.patch || {}).length ? "patch=" + JSON.stringify(ev.patch) : ""}`;
+  else if (k === "invalidate") txt = ev.dropped && ev.dropped.length ? "stale: " + ev.dropped.join(", ") : "no cached artifact invalidated";
+  else if (k === "plan") txt = (ev.tools || []).length ? ev.tools.join(" > ") : "nothing to run (state is current)";
+  else if (k === "step_start") txt = `${ev.tool}  <i>${ev.why || ""}</i>`;
+  else if (k === "step_end") { txt = `${ev.tool} ${ev.ms}ms  <i>${ev.summary || ""}</i>`; c = "ok"; }
+  else if (k === "critic") { txt = ev.note; c = "crit"; }
+  else if (k === "replan") { txt = "+ " + (ev.added || []).join(", "); c = "crit"; }
+  else if (k === "halt") { txt = ev.reason; c = "bad"; }
+  else if (k === "step_error") { txt = `${ev.tool}: ${ev.error}`; c = "bad"; }
+  else if (k === "turn_start") txt = "";
+  d.className = "ev " + c; d.innerHTML = `<i>${t}</i> <b>${k}</b> ${txt}`;
+  const box = $("log"); box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+
+// ---------------------------------------------------------------- paced playback queue
+const queue = []; let busy = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function enqueue(ev) { queue.push(ev); pump(); }
+async function pump() {
+  if (busy) return; busy = true;
+  while (queue.length) {
+    const ev = queue.shift(), speed = parseFloat($("speed").value) * (1 + queue.length / 25);
+    apply(ev); await sleep((DWELL[ev.kind] || 300) / speed);
+  }
+  busy = false;
+}
+$("speed").oninput = () => $("speedv").textContent = $("speed").value + "x";
+
+function sampleEvents() {
+  const tools = ["search_customers", "build_features", "score_value", "check_eligibility", "score_propensity", "select_shortlist", "recommend_products", "generate_messages", "compliance_gate"];
+  const why = t => "produces '" + t + "'";
+  const E = [{ kind: "turn_start", turn: 1, utterance: "Find high-value customers likely to convert for a personal loan this month and generate personalized WhatsApp messages." },
+    { kind: "intent", source: "llm", goals: ["messages"], patch: { product: "personal_loan", high_value_only: true } },
+    { kind: "invalidate", changed: ["high_value_only"], dropped: [] }, { kind: "plan", tools }];
+  tools.forEach(t => { E.push({ kind: "step_start", tool: t, why: why(t) }); E.push({ kind: "step_end", tool: t, ms: (Math.random() * 40 + 2).toFixed(1), summary: "(sample)" });
+    if (t === "select_shortlist") { E.push({ kind: "critic", note: "Only 9 of 15 cleared the 8% floor - relaxing to 5.6%" }); E.push({ kind: "replan", added: ["select_shortlist"] }); E.push({ kind: "step_start", tool: t, why: "critic: shortlist shorter than requested" }); E.push({ kind: "step_end", tool: t, ms: "0.3", summary: "(sample)" }); }
+    if (t === "compliance_gate") { E.push({ kind: "critic", note: "2 drafts failed compliance - sending violations back to the writer" }); E.push({ kind: "replan", added: ["generate_messages", "compliance_gate"] }); E.push({ kind: "step_start", tool: "generate_messages", why: "critic: repair blocked drafts" }); E.push({ kind: "step_end", tool: "generate_messages", ms: "3.1", summary: "(sample)" }); E.push({ kind: "step_start", tool: "compliance_gate", why: "critic: re-check" }); E.push({ kind: "step_end", tool: "compliance_gate", ms: "1.0", summary: "(sample)" }); } });
+  E.push({ kind: "turn_end", ok: true });
+  return E.map(e => ({ ts: Date.now() / 1000, turn: 1, node: "", sample: true, ...e }));
+}
+function playTurns(events, onlyLast) {
+  let evs = events; if (onlyLast) { const i = evs.map(e => e.kind).lastIndexOf("turn_start"); evs = i >= 0 ? evs.slice(i) : evs; }
+  evs.forEach(enqueue);
+}
+const parseJsonl = t => t.split(/\r?\n/).filter(Boolean).map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
+
+$("btnSample").onclick = () => sampleEvents().forEach(enqueue);
+$("btnClear").onclick = () => { queue.length = 0; resetAll(); $("log").innerHTML = ""; $("utt").textContent = ""; $("turnlbl").textContent = "waiting for the agent..."; };
+$("file").onchange = async e => { const f = e.target.files[0]; if (f) { playTurns(parseJsonl(await f.text()), true); e.target.value = ""; } };
+
+// ---------------------------------------------------------------- transport
+const st = $("status");
+if (MODE === "server") {
+  $("mode").textContent = "live: tailing var/trace.jsonl";
+  $("fileLbl").style.display = "none";
+  const es = new EventSource("/events");
+  es.onopen = () => { st.textContent = "connected - waiting for agent activity"; st.className = "pill live"; };
+  es.onmessage = m => { st.textContent = "receiving events"; st.className = "pill live"; try { enqueue(JSON.parse(m.data)); } catch (e) {} };
+  es.onerror = () => { st.textContent = "disconnected - retrying"; st.className = "pill off"; };
+  $("btnReplay").onclick = async () => playTurns(await (await fetch("/last_turn")).json(), false);
+} else {
+  $("mode").textContent = "standalone: sample flow or load a trace file";
+  st.textContent = "offline viewer"; st.className = "pill wait";
+  $("btnReplay").style.display = "none";
+}
+const qs = new URLSearchParams(location.search);
+if (qs.get("embed")) document.body.classList.add("embed");
+if (qs.get("autoplay")) sampleEvents().forEach(enqueue);
+</script>
+</body>
+</html>

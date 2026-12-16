@@ -1,0 +1,16 @@
+# Config for running on AWS with Amazon Bedrock. No secret is needed: credentials come from the
+# instance profile / ECS task role through the standard AWS credential chain.
+# Use as a file (CRM_CONFIG=/etc/crm-agent/crm_agent.toml) or inline (CRM_CONFIG_TOML, e.g. from an SSM parameter).
+
+[llm]
+provider = "bedrock"
+model = "anthropic.<model-id>"    # a model enabled for your account in Bedrock; supplied by you
+timeout_s = 60
+max_retries = 3
+
+[llm.bedrock]
+region = "us-east-1"              # a region where the endpoint and your model are available
+# profile = "..."                 # local development only; leave unset on EC2/ECS
+
+[data]
+var_dir = "/var/lib/crm-agent"    # on ECS use /data (inside the container)

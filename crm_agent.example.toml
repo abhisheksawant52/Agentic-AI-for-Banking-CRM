@@ -1,0 +1,48 @@
+# Example configuration for the CRM agent.
+#
+#   cp crm_agent.example.toml crm_agent.toml        (crm_agent.toml is git-ignored and auto-detected in the cwd)
+#   python -m crm_agent config                       show the effective settings and where each value came from
+#   python -m crm_agent config --test-llm            make one tiny request to verify credentials / region / model
+#
+# Precedence, highest first:  command-line flag  >  environment variable  >  this file  >  built-in default
+# Relative paths in this file are resolved against this file's directory.
+# This file must NEVER contain a secret: name the environment variable / secret file that holds it instead.
+# Other ways to supply it:  --config FILE  |  CRM_CONFIG=/path/to/file  |  CRM_CONFIG_TOML='<inline toml>'
+
+[llm]
+# auto      use the direct API when a key AND a model are present, otherwise run offline   (env: CRM_LLM)
+# anthropic direct Messages API (needs a key or a local login)
+# bedrock   Amazon Bedrock with the AWS credential chain (EC2 instance profile / ECS task role / SSO / profile)
+# offline   never call an LLM: rule-based planner + template writer
+provider = "auto"
+model = ""            # the provider's model id, e.g. "anthropic.<model>" on Bedrock.   (env: CRM_LLM_MODEL)
+timeout_s = 60        # per request                                                    (env: CRM_LLM_TIMEOUT)
+max_retries = 2       # SDK-level retries on 429/5xx/network errors
+
+[llm.anthropic]       # used when provider = "anthropic" (or "auto" with a key present)
+api_key_env = "ANTHROPIC_API_KEY"   # NAME of the env var holding the key
+# api_key_file = "/run/secrets/llm_api_key"   # alternative: a file holding the key (Docker/Kubernetes/ECS secret mounts); wins over the env var
+# base_url = ""       # optional proxy / gateway                                      (env: CRM_LLM_BASE_URL)
+
+[llm.bedrock]         # used when provider = "bedrock"
+region = ""           # e.g. "us-east-1". $CRM_AWS_REGION overrides it; $AWS_REGION / $AWS_DEFAULT_REGION are used when empty
+# profile = ""        # named AWS profile for local use; leave unset on EC2/ECS so the instance/task role is used
+
+[agent]
+rm_id = "RM001"       # which Relationship Manager's book to act on                    (env: CRM_RM_ID, flag: --rm)
+default_top_n = 10    # how many customers to shortlist when the RM does not say (1-25)
+
+[data]
+# var_dir = "var"     # DB, saved sessions, outbox exports and trace.jsonl live here   (env: CRM_VAR_DIR)
+# db_path = "var/crm.db"                                                              (env: CRM_DB_PATH, flag: --db)
+
+# Business policy owned by risk/compliance, not by engineering. Anything omitted keeps its default.
+[policy]
+# value_threshold = 50          # value score (0-100) that makes a customer "high value"
+# min_propensity = 0.08         # default floor on P(convert); the critic may relax it, never the RM's own constraints
+# min_contact_gap_days = 14     # do not contact someone touched within this many days
+# pl_min_credit_score = 700
+# pl_max_foir = 0.50            # fixed obligations / income after the new EMI
+# pl_max_offer = 2500000
+# max_message_chars = 700
+# max_relaxations = 2

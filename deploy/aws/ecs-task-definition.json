@@ -1,0 +1,41 @@
+{
+  "family": "crm-agent",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "512",
+  "memory": "1024",
+  "runtimePlatform": { "cpuArchitecture": "X86_64", "operatingSystemFamily": "LINUX" },
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/crm-agent-execution",
+  "taskRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/crm-agent-task",
+  "containerDefinitions": [
+    {
+      "name": "crm",
+      "image": "<ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/crm-agent:latest",
+      "essential": true,
+      "command": ["live", "--host", "0.0.0.0", "--port", "8765"],
+      "portMappings": [{ "containerPort": 8765, "protocol": "tcp" }],
+      "environment": [
+        { "name": "CRM_LLM", "value": "bedrock" },
+        { "name": "CRM_AWS_REGION", "value": "<REGION>" },
+        { "name": "CRM_LLM_MODEL", "value": "<BEDROCK_MODEL_ID>" },
+        { "name": "CRM_VAR_DIR", "value": "/data" }
+      ],
+      "linuxParameters": { "initProcessEnabled": true },
+      "healthCheck": {
+        "command": ["CMD-SHELL", "python -c \"import urllib.request as u; u.urlopen('http://127.0.0.1:8765/')\" || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 15
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/crm-agent",
+          "awslogs-region": "<REGION>",
+          "awslogs-stream-prefix": "crm"
+        }
+      }
+    }
+  ]
+}

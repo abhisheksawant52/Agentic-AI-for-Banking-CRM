@@ -1,0 +1,194 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Banking CRM agent on one EC2 instance. No inbound ports: you reach it with AWS Systems Manager
+  Session Manager. Optional Amazon Bedrock access through the instance role (no API key stored anywhere).
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: >-
+      Needs outbound internet (NAT or public IP) for dnf, pip and git, or VPC endpoints for SSM and Bedrock plus
+      your own package mirror.
+  InstanceType:
+    Type: String
+    Default: t3.small
+    AllowedValues: [t3.small, t3.medium, t3.large, m6i.large]
+    Description: x86_64 types only (the AMI below is x86_64).
+  RepoUrl:
+    Type: String
+    Description: HTTPS git URL of this repository, reachable from the instance (public, or add your own auth to the user data).
+  RepoRef:
+    Type: String
+    Default: main
+    Description: Branch or tag to deploy.
+  LlmProvider:
+    Type: String
+    Default: offline
+    AllowedValues: [offline, bedrock]
+    Description: offline = no LLM calls. bedrock = LLM planner and writer through Amazon Bedrock using the instance role.
+  ModelId:
+    Type: String
+    Default: ""
+    Description: Bedrock model id (for example anthropic.<model>). Required when LlmProvider is bedrock. Model access must be enabled in Bedrock.
+  BedrockResourceArns:
+    Type: CommaDelimitedList
+    Default: "*"
+    Description: Resource ARNs the instance may invoke. Narrow this to your model ARNs once you know them.
+  RootVolumeGiB:
+    Type: Number
+    Default: 16
+    MinValue: 8
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Rules:
+  BedrockNeedsAModel:
+    RuleCondition: !Equals [!Ref LlmProvider, bedrock]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref ModelId, ""]]
+        AssertDescription: ModelId is required when LlmProvider is bedrock.
+
+Conditions:
+  UseBedrock: !Equals [!Ref LlmProvider, bedrock]
+
+Resources:
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Tags:
+        - { Key: app, Value: crm-agent }
+
+  BedrockInvokePolicy:
+    Type: AWS::IAM::Policy
+    Condition: UseBedrock
+    Properties:
+      PolicyName: crm-agent-bedrock-invoke
+      Roles: [!Ref InstanceRole]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: InvokeModels
+            Effect: Allow
+            Action: bedrock-mantle:CreateInference
+            Resource: !Ref BedrockResourceArns
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref InstanceRole]
+
+  SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: crm-agent - no inbound rules; access is through SSM Session Manager only
+      VpcId: !Ref VpcId
+      Tags:
+        - { Key: app, Value: crm-agent }
+
+  Instance:
+    Type: AWS::EC2::Instance
+    CreationPolicy:
+      ResourceSignal:
+        Count: 1
+        Timeout: PT20M
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      SubnetId: !Ref SubnetId
+      SecurityGroupIds: [!Ref SecurityGroup]
+      IamInstanceProfile: !Ref InstanceProfile
+      MetadataOptions:
+        HttpTokens: required
+        HttpEndpoint: enabled
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: !Ref RootVolumeGiB
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+      Tags:
+        - { Key: Name, Value: crm-agent }
+        - { Key: app, Value: crm-agent }
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          signal() { /opt/aws/bin/cfn-signal -e "$1" --stack "${AWS::StackName}" --resource Instance --region "${AWS::Region}"; }
+          trap 'signal 1' ERR
+
+          dnf install -y python3.11 python3.11-pip git aws-cfn-bootstrap
+
+          id crm >/dev/null 2>&1 || useradd --system --create-home --home-dir /opt/crm-agent --shell /sbin/nologin crm
+          mkdir -p /var/lib/crm-agent /etc/crm-agent
+          chown crm:crm /var/lib/crm-agent
+
+          sudo -u crm git clone --depth 1 --branch "${RepoRef}" "${RepoUrl}" /opt/crm-agent/src
+          sudo -u crm python3.11 -m venv /opt/crm-agent/venv
+          EXTRA=""
+          if [ "${LlmProvider}" = "bedrock" ]; then EXTRA="[aws]"; fi
+          sudo -u crm /opt/crm-agent/venv/bin/pip install --upgrade pip
+          sudo -u crm /opt/crm-agent/venv/bin/pip install "/opt/crm-agent/src$EXTRA"
+
+          cat > /etc/crm-agent/crm_agent.toml <<'TOML'
+          [llm]
+          provider = "${LlmProvider}"
+          model = "${ModelId}"
+
+          [llm.bedrock]
+          region = "${AWS::Region}"
+
+          [data]
+          var_dir = "/var/lib/crm-agent"
+          TOML
+
+          cat > /usr/local/bin/crm-agent <<'WRAP'
+          #!/bin/bash
+          exec sudo -u crm env CRM_CONFIG=/etc/crm-agent/crm_agent.toml /opt/crm-agent/venv/bin/crm-agent "$@"
+          WRAP
+          chmod 755 /usr/local/bin/crm-agent
+
+          cat > /etc/systemd/system/crm-agent-live.service <<'UNIT'
+          [Unit]
+          Description=CRM agent live architecture view (tails the agent trace)
+          After=network-online.target
+
+          [Service]
+          User=crm
+          Environment=CRM_CONFIG=/etc/crm-agent/crm_agent.toml
+          ExecStart=/opt/crm-agent/venv/bin/crm-agent live --host 127.0.0.1 --port 8765
+          Restart=on-failure
+
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          systemctl daemon-reload
+          systemctl enable --now crm-agent-live.service
+
+          # first run seeds the synthetic bank so the first chat is instant
+          sudo -u crm env CRM_CONFIG=/etc/crm-agent/crm_agent.toml /opt/crm-agent/venv/bin/crm-agent seed
+          signal 0
+
+Outputs:
+  InstanceId:
+    Value: !Ref Instance
+  StartChat:
+    Description: Open a shell on the instance, then run `crm-agent`
+    Value: !Sub "aws ssm start-session --target ${Instance} --region ${AWS::Region}"
+  LiveViewTunnel:
+    Description: Forward the live architecture view to http://localhost:8765
+    Value: !Sub "aws ssm start-session --target ${Instance} --region ${AWS::Region} --document-name AWS-StartPortForwardingSession --parameters portNumber=8765,localPortNumber=8765"
+  VerifyLlm:
+    Description: After connecting, check the LLM connection (makes one tiny billed request)
+    Value: crm-agent config --test-llm
