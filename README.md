@@ -32,20 +32,46 @@ then explaining every decision and never sending anything without a human.
 * Nothing else for the default mode: the core is standard-library only (Python 3.10 additionally uses the tiny `tomli` package, and only when you use a config file).
 * Optional: an LLM (§1.5), Docker (§1.7), an AWS account (§11).
 
-### 1.2 Fastest path — no install, no keys, ~30 seconds
+### 1.2 Install and run locally
 
-```bash
-git clone <your-repo-url> banking-crm-agent && cd banking-crm-agent
+You need Python 3.10 or newer and Git. No API key or database setup is required: the app creates sample customer data on the first run.
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/abhisheksawant52/Agentic-AI-for-Banking-CRM.git
+cd Agentic-AI-for-Banking-CRM
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e .
 python -m crm_agent
 ```
 
-The first run generates the synthetic bank (≈ 2 s: 1,500 customers, ~235k transactions, written to `var/`) and opens the chat. Paste:
+If PowerShell blocks virtual environment activation, run this once in the same window, then activate again:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS or Linux**
+
+```bash
+git clone https://github.com/abhisheksawant52/Agentic-AI-for-Banking-CRM.git
+cd Agentic-AI-for-Banking-CRM
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python -m crm_agent
+```
+
+When the chat opens, paste this example request:
 
 ```
 Find high-value customers likely to convert for a personal loan this month and generate personalized WhatsApp messages.
 ```
 
-You get the funnel, a ranked table, a reason for every customer and a compliant WhatsApp draft each. Then try the follow-ups in §1.4. `/quit` exits.
+The first run creates a local synthetic database under `var/`. The app then shows a ranked customer list, reasons for the rankings, and WhatsApp message drafts. Type `/quit` to exit. To start it again later, open a terminal in the project folder, activate the virtual environment (`.venv\\Scripts\\Activate.ps1` on Windows or `source .venv/bin/activate` on macOS/Linux), and run `python -m crm_agent`.
 
 ### 1.3 Recommended — virtual environment, tests, `crm-agent` command
 
